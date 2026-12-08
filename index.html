@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a12">
+<title>Living Eyes — Mischief Edition</title>
+<style>
+:root{color-scheme:dark;--bg:#080a12;--panel:#121625;--line:#293149;--white:#f5f7ff;--muted:#aab3c8;--accent:#9ee7ff;--pink:#ff9bd2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 24%,#202a45 0,#0b1020 42%,var(--bg) 78%);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;padding:22px 14px 38px}
+main{width:min(760px,100%)}header{text-align:center;margin:8px 0 18px}h1{font-size:clamp(26px,6vw,38px);margin:0 0 6px;letter-spacing:.02em}header p{color:var(--muted);margin:0;font-size:14px}
+.stage{background:linear-gradient(160deg,#111827,#090d18);border:1px solid var(--line);border-radius:26px;min-height:285px;display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 20px 60px #0008}
+.stage:before{content:"";position:absolute;width:330px;height:180px;background:#9ee7ff12;filter:blur(55px);border-radius:50%}
+.face{width:min(90%,560px);position:relative;z-index:1}
+svg{width:100%;height:auto;overflow:visible}.eye{fill:#f7f9ff;stroke:#dce5ff;stroke-width:2}.pupil{fill:#121a2c;transition:cx .12s,cy .12s}.shine{fill:white}.lid{fill:#10182a;transform-origin:center;transition:transform .16s}
+.mouth{fill:none;stroke:#f4f7ff;stroke-width:7;stroke-linecap:round;transition:d .2s}
+.status{position:absolute;left:14px;bottom:12px;color:#b8c3d9;font-size:12px;background:#080d18bb;padding:7px 10px;border-radius:20px}
+.panel{background:#111625;border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button{border:1px solid #39445f;background:#202a40;color:var(--white);border-radius:13px;padding:12px 13px;font-size:14px;font-weight:650;min-height:44px;cursor:pointer}
+button.primary{background:#d9f5ff;color:#0b1421;border-color:#d9f5ff}button.pink{background:#43243c;border-color:#75466b}button:disabled{opacity:.5;cursor:not-allowed}
+h2{font-size:16px;margin:0 0 12px}.hint{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0 0}
+#cameraBox{display:none;margin-top:12px;border-radius:14px;overflow:hidden;background:#05070c;position:relative}#camera{width:100%;max-height:220px;object-fit:cover;transform:scaleX(-1);display:block}#cameraLabel{position:absolute;bottom:8px;left:8px;background:#0009;padding:5px 8px;border-radius:8px;font-size:12px}
+.gamebar{height:10px;background:#293149;border-radius:99px;overflow:hidden;margin:12px 0}.gamebar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9ee7ff,#ff9bd2);transition:width .15s}
+#gameText{font-weight:700;font-size:15px}.tiny{font-size:12px;color:var(--muted)}footer{text-align:center;color:#8792aa;font-size:12px;margin:16px 0}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Living Eyes <span style="color:var(--pink)">✦</span></h1><p>Mischief Edition · A little character with a lot of personality</p></header>
+<section class="stage" aria-label="Animated eyes">
+<div class="face">
+<svg viewBox="0 0 620 260" role="img" aria-label="Two expressive cartoon eyes and a playful smile">
+<g id="leftEye"><ellipse class="eye" cx="190" cy="112" rx="105" ry="76"/><circle class="pupil" id="pupilL" cx="190" cy="112" r="34"/><circle class="shine" cx="178" cy="98" r="10"/><path class="lid" id="lidL" d="M80 112 Q190 10 300 112 L300 35 L80 35Z" transform="scale(1,0) translate(0,0)"/></g>
+<g id="rightEye"><ellipse class="eye" cx="430" cy="112" rx="105" ry="76"/><circle class="pupil" id="pupilR" cx="430" cy="112" r="34"/><circle class="shine" cx="418" cy="98" r="10"/><path class="lid" id="lidR" d="M320 112 Q430 10 540 112 L540 35 L320 35Z" transform="scale(1,0)"/></g>
+<path id="mouth" class="mouth" d="M270 220 Q310 244 350 220"/>
+</svg>
+</div>
+<div class="status" id="status">Ready for mischief</div>
+</section>
+
+<section class="panel">
+<h2>Camera and face tracking</h2>
+<div class="row">
+<button class="primary" id="cameraBtn">Enable camera</button>
+<button id="stopBtn" disabled>Turn camera off</button>
+</div>
+<div id="cameraBox"><video id="camera" autoplay muted playsinline></video><span id="cameraLabel">Camera preview</span></div>
+<p class="hint" id="cameraHelp">Camera access works only on a secure webpage (HTTPS) or localhost. Your video is processed in this browser and is not uploaded by this page.</p>
+</section>
+
+<section class="panel">
+<h2>Make the eyes react</h2>
+<div class="row">
+<button data-action="blink">Blink</button><button data-action="wink">Wink</button><button data-action="smile">Smile</button>
+</div>
+<div class="row" style="margin-top:9px">
+<button data-action="surprise">Surprise</button><button data-action="left">Look left</button><button data-action="right">Look right</button>
+</div>
+<p class="hint">When camera tracking is active, the pupils follow your face and the character reacts to detected blinks.</p>
+</section>
+
+<section class="panel">
+<h2>Staring competition</h2>
+<div id="gameText">Can you keep your eyes open for 20 seconds?</div>
+<div class="gamebar"><span id="progress"></span></div>
+<div class="row"><button class="primary" id="startGame">Start competition</button><button id="resetGame">Reset</button></div>
+<p class="hint" id="gameHint">With camera tracking enabled, a detected blink ends the round. Without the camera, tap “I blinked!” when you blink.</p>
+<div class="row" style="margin-top:9px"><button id="blinkedBtn" class="pink">I blinked!</button><div class="tiny" id="best">Best: 0 seconds</div></div>
+</section>
+<footer>Living Eyes runs in your browser. Camera permission is controlled by your browser settings.</footer>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const status=$('status'), mouth=$('mouth'), pL=$('pupilL'), pR=$('pupilR'), lidL=$('lidL'), lidR=$('lidR');
+let stream=null, landmarker=null, raf=0, lastBlink=0, game=null, gameStart=0, best=0, faceSeen=false;
+function say(s){status.textContent=s}
+function pupils(x=0,y=0){pL.setAttribute('cx',190+x*28);pR.setAttribute('cx',430+x*28);pL.setAttribute('cy',112+y*22);pR.setAttribute('cy',112+y*22)}
+function lids(left=0,right=0){lidL.style.transform=`scaleY(${left})`;lidR.style.transform=`scaleY(${right})`}
+function expression(name){
+  lids(0,0);mouth.setAttribute('d','M270 220 Q310 244 350 220');pupils();
+  if(name==='blink'){lids(1,1);say('Blink!');setTimeout(()=>lids(0,0),180)}
+  if(name==='wink'){lids(1,0);say('Hehe… got you');setTimeout(()=>lids(0,0),650)}
+  if(name==='smile'){mouth.setAttribute('d','M260 205 Q310 260 360 205');say('Looking good!')}
+  if(name==='surprise'){mouth.setAttribute('d','M292 210 Q310 190 328 210 Q310 248 292 210');pupils(0,-.15);say('Oh?!')}
+  if(name==='left'){pupils(-1,0);say('Looking left')}
+  if(name==='right'){pupils(1,0);say('Looking right')}
+}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>expression(b.dataset.action)));
+setInterval(()=>{if(!stream){const r=Math.random();if(r<.35)expression('blink');else if(r<.52)expression('wink');else if(r<.7)expression('smile');else if(r<.82)expression('left');else expression('right')}},3600);
+
+async function startCamera(){
+  $('cameraBtn').disabled=true;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access is not available in this browser context. Open this page in Chrome using its HTTPS website address.');
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    $('camera').srcObject=stream;$('cameraBox').style.display='block';$('stopBtn').disabled=false;
+    say('Camera on — looking for your face');$('cameraLabel').textContent='Camera is on';
+    $('cameraHelp').textContent='Camera is active. Loading face tracking…';
+    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+    const files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    landmarker=await vision.FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numFaces:1});
+    $('cameraHelp').textContent='Face tracking is active. Keep your face visible and look toward the character.';
+    track();
+  }catch(e){
+    stopCamera(false);say('Camera setup failed');$('cameraHelp').textContent='Could not start camera/face tracking: '+(e?.message||e)+'. Check Chrome camera permission and internet connection, then try again.';
+  }finally{$('cameraBtn').disabled=false}
+}
+function stopCamera(update=true){
+  cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  landmarker=null;$('camera').srcObject=null;$('cameraBox').style.display='none';$('stopBtn').disabled=true;
+  if(update){say('Camera off');$('cameraHelp').textContent='Camera access works only on a secure webpage (HTTPS) or localhost.'}
+}
+function ear(lm,a,b,c,d,e,f){
+  const dist=(i,j)=>Math.hypot(lm[i].x-lm[j].x,lm[i].y-lm[j].y);
+  return (dist(b,f)+dist(c,e))/(2*dist(a,d));
+}
+function track(){
+  if(!stream||!landmarker)return;
+  const v=$('camera');
+  if(v.readyState>=2){
+    const res=landmarker.detectForVideo(v,performance.now());
+    if(res.faceLandmarks?.length){
+      faceSeen=true;const lm=res.faceLandmarks[0],x=(lm[1].x-.5)*2;
+      pupils(Math.max(-1,Math.min(1,x)),0);say('I see you… 👀');
+      const e1=ear(lm,362,385,387,263,373,380),e2=ear(lm,33,160,158,133,153,144);
+      const closed=(e1<.19&&e2<.19);
+      if(closed&&performance.now()-lastBlink>700){lastBlink=performance.now();expression('blink');if(game)finishGame('You blinked!')}
+    }else{faceSeen=false;pupils();say('Where did you go?')}
+  }
+  raf=requestAnimationFrame(track);
+}
+$('cameraBtn').addEventListener('click',startCamera);$('stopBtn').addEventListener('click',()=>stopCamera());
+function updateGame(){if(!game)return;const elapsed=(Date.now()-gameStart)/1000;const s=Math.min(20,elapsed);$('progress').style.width=(s/20*100)+'%';$('gameText').textContent=`Keep going… ${Math.floor(s)} / 20 seconds`;if(s>=20){finishGame('You won! 20 seconds without blinking.');return}game=requestAnimationFrame(updateGame)}
+function finishGame(msg){if(!game)return;cancelAnimationFrame(game);game=null;const elapsed=Math.min(20,(Date.now()-gameStart)/1000);best=Math.max(best,elapsed);$('best').textContent='Best: '+Math.floor(best)+' seconds';$('gameText').textContent=msg;$('progress').style.width=(Math.min(20,elapsed)/20*100)+'%';say(msg);if(msg.startsWith('You won'))expression('surprise')}
+$('startGame').addEventListener('click',()=>{if(game)cancelAnimationFrame(game);gameStart=Date.now();game=requestAnimationFrame(updateGame);$('gameText').textContent='Go! Keep your eyes open.';say('Staring contest started!')});
+$('resetGame').addEventListener('click',()=>{if(game)cancelAnimationFrame(game);game=null;$('progress').style.width='0%';$('gameText').textContent='Can you keep your eyes open for 20 seconds?';say('Ready for another round')});
+$('blinkedBtn').addEventListener('click',()=>{if(game)finishGame('Round over — you blinked!')});
+</script>
+</body>
+</html>
